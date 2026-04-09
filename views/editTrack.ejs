@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Editar Canción - Sonara</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex items-center justify-center p-4">
+    <div class="bg-gray-800 p-8 rounded-xl border border-gray-700 w-full max-w-md">
+        <h1 class="text-2xl font-bold mb-6 text-purple-400">Editar Canción</h1>
+        <form action="/admin/update/<%= track.id %>" method="post" class="space-y-4">
+            <div>
+                <label class="block text-sm text-gray-400 mb-1">Título:</label>
+                <input type="text" name="title" value="<%= track.title %>" required class="w-full bg-gray-700 border-gray-600 rounded p-2">
+            </div>
+            <div>
+                <label class="block text-sm text-gray-400 mb-1">Artista:</label>
+                <input type="text" name="artist" value="<%= track.artist %>" required class="w-full bg-gray-700 border-gray-600 rounded p-2">
+            </div>
+            <div>
+                <label class="block text-sm text-gray-400 mb-1">Preview URL:</label>
+                <input type="url" name="preview_url" value="<%= track.preview_url %>" class="w-full bg-gray-700 border-gray-600 rounded p-2">
+            </div>
+            <div>
+                <label class="block text-sm text-gray-400 mb-1">Mood Tag:</label>
+                <input type="text" name="mood_tag" value="<%= track.mood_tag %>" class="w-full bg-gray-700 border-gray-600 rounded p-2">
+            </div>
+            <div class="flex gap-2 pt-4">
+                <button type="submit" class="flex-1 bg-purple-600 hover:bg-purple-700 py-2 rounded font-bold">Actualizar</button>
+                <a href="/admin" class="flex-1 bg-gray-700 text-center py-2 rounded font-bold">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

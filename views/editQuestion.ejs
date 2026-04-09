@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Editar Pregunta - Sonara</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex items-center justify-center p-4">
+    <div class="bg-gray-800 p-8 rounded-xl border border-gray-700 w-full max-w-2xl">
+        <h1 class="text-2xl font-bold mb-6 text-purple-400">Editar Pregunta del Quiz</h1>
+        <form action="/admin/questions/update/<%= question.id %>" method="post" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="md:col-span-2">
+                <label class="block text-sm text-gray-400 mb-1">Pregunta:</label>
+                <input type="text" name="question" value="<%= question.question %>" required class="w-full bg-gray-700 border-gray-600 rounded p-2">
+            </div>
+            <div>
+                <label class="block text-sm text-gray-400 mb-1">Canción:</label>
+                <select name="track_id" class="w-full bg-gray-700 border-gray-600 rounded p-2">
+                    <% tracks.forEach(t => { %>
+                        <option value="<%= t.id %>" <%= t.id === question.track_id ? 'selected' : '' %>><%= t.title %></option>
+                    <% }) %>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm text-gray-400 mb-1">Puntos:</label>
+                <input type="number" name="points_reward" value="<%= question.points_reward %>" class="w-full bg-gray-700 border-gray-600 rounded p-2">
+            </div>
+            <input type="text" name="option_a" value="<%= question.option_a %>" required class="bg-gray-700 border-gray-600 rounded p-2">
+            <input type="text" name="option_b" value="<%= question.option_b %>" required class="bg-gray-700 border-gray-600 rounded p-2">
+            <input type="text" name="option_c" value="<%= question.option_c %>" required class="bg-gray-700 border-gray-600 rounded p-2">
+            <input type="text" name="option_d" value="<%= question.option_d %>" required class="bg-gray-700 border-gray-600 rounded p-2">
+            <div class="md:col-span-2">
+                <label class="block text-sm text-gray-400 mb-2">Respuesta Correcta:</label>
+                <div class="flex gap-4">
+                    <% ['A','B','C','D'].forEach(opt => { %>
+                        <label class="inline-flex items-center">
+                            <input type="radio" name="correct_answer" value="<%= opt %>" <%= question.correct_answer === opt ? 'checked' : '' %> class="text-purple-500">
+                            <span class="ml-2"><%= opt %></span>
+                        </label>
+                    <% }) %>
+                </div>
+            </div>
+            <div class="md:col-span-2 flex gap-2 mt-4">
+                <button type="submit" class="flex-1 bg-purple-600 hover:bg-purple-700 py-3 rounded font-bold transition">Guardar Cambios</button>
+                <a href="/admin" class="flex-1 bg-gray-700 text-center py-3 rounded font-bold">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>LIVE - Sonic Battle Arena</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+<body class="bg-black text-white overflow-hidden font-sans">
+    <div class="fixed top-4 right-4 flex gap-2 z-50">
+        <a href="/" class="bg-gray-800/80 hover:bg-gray-700 text-white px-4 py-2 rounded-xl border border-gray-600 backdrop-blur-md text-xs sm:text-sm font-bold transition-all shadow-2xl flex items-center gap-2">
+            <span>📱</span> <span class="hidden sm:inline">Volver al Mando</span>
+        </a>
+        <a href="/auth/logout" class="bg-red-600/80 hover:bg-red-700 text-white px-4 py-2 rounded-xl backdrop-blur-md text-xs sm:text-sm font-bold transition-all shadow-2xl">
+            Salir
+        </a>
+    </div>
+
+    <div class="h-screen flex flex-col p-4 sm:p-10 overflow-y-auto sm:overflow-hidden">
+        <div class="flex justify-between items-center mb-6 sm:mb-10">
+            <h1 class="text-3xl sm:text-5xl font-black text-purple-500 tracking-tighter italic">SONARA</h1>
+            <div id="status" class="bg-purple-900 px-4 py-2 rounded-full text-sm animate-pulse">ESPERANDO JUGADORES...</div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-10 flex-grow">
+            <div class="order-2 lg:order-1 bg-gray-900/50 p-6 rounded-3xl border border-gray-800 space-y-6">
+                <div>
+                    <h2 class="text-2xl font-bold mb-6 text-gray-400">Top Alumnos</h2>
+                    <div id="ranking" class="space-y-4"></div>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold mb-6 text-gray-400">Cola de Pistas</h2>
+                    <div id="queue-list" class="space-y-4"></div>
+                </div>
+            </div>
+
+            <div class="order-1 lg:order-2 lg:col-span-2 bg-gradient-to-br from-purple-900/20 to-blue-900/20 rounded-3xl flex flex-col items-center justify-center border border-purple-500/30 py-10">
+                <div id="game-area" class="text-center max-w-2xl px-8 space-y-6">
+                    <div class="text-6xl sm:text-8xl mb-4">🎵</div>
+                    <h2 id="current-track" class="text-2xl sm:text-4xl font-bold">¡Prepárate para el Quiz!</h2>
+                    <p class="text-xl text-gray-400 mt-2">Escucha con atención...</p>
+                    <div id="quiz-display" class="bg-gray-800/50 p-6 rounded-xl hidden">
+                        <p id="current-question" class="text-2xl font-bold mb-4"></p>
+                        <div id="current-options" class="space-y-2"></div>
+                    </div>
+                    <div id="status" class="mt-8 inline-flex items-center rounded-full bg-purple-900 px-5 py-3 text-sm font-semibold uppercase tracking-wide text-white animate-pulse">
+                        ESPERANDO QUIZ...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/main.js"></script>
+</body>
+</html>

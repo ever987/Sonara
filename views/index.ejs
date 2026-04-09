@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sonic Mando</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+<body class="bg-gray-950 text-white flex flex-col h-screen">
+    
+    <header class="p-4 border-b border-gray-800 bg-gray-900">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div class="flex items-center gap-4">
+                <div>
+                    <span class="font-bold text-purple-500">SONARA</span>
+                    <p class="text-gray-400 text-xs">Hola, <span id="username-label" class="text-white font-medium"><%= user ? user.username : 'Invitado' %></span></p>
+                </div>
+                <span id="my-points" class="bg-purple-600 px-3 py-1 rounded-full text-xs font-bold"><%= user ? user.points : 0 %> Pts</span>
+            </div>
+            <div class="flex gap-2 w-full sm:w-auto">
+                <a href="/tv" class="flex-1 sm:flex-none text-center bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">Ver TV</a>
+                <% if (user && user.role === 'admin') { %>
+                    <a href="/admin" class="flex-1 sm:flex-none text-center bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">Admin</a>
+                <% } %>
+                <a href="/auth/logout" class="flex-1 sm:flex-none text-center bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">Salir</a>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content" class="flex-grow p-6 overflow-y-auto">
+        <div id="arena-section" class="space-y-6">
+            <button onclick="joinQuiz()" class="w-full bg-blue-600 hover:bg-blue-700 py-6 rounded-2xl text-xl font-black shadow-lg shadow-blue-900/40 transition">
+                ¡ENTRAR AL QUIZ!
+            </button>
+            
+            <% if (user && user.role === 'guest') { %>
+                <div class="block w-full bg-gray-700 py-6 rounded-2xl text-xl font-black text-center opacity-50 cursor-not-allowed">
+                    📸 ANALIZAR VIBE (Solo registrados)
+                </div>
+            <% } else { %>
+                <label class="block w-full bg-purple-600 hover:bg-purple-700 py-6 rounded-2xl text-xl font-black text-center cursor-pointer shadow-lg shadow-purple-900/40 transition">
+                    📸 ANALIZAR VIBE
+                    <input type="file" accept="image/*" class="hidden" onchange="uploadPhoto(this)">
+                </label>
+            <% } %>
+        </div>
+
+        <!-- Sección del Buscador de Música -->
+        <div id="search-section" class="hidden space-y-4">
+            <div class="flex items-center gap-3 bg-gray-900/50 p-3 rounded-xl border border-gray-800">
+                <span class="text-xs">🔈</span>
+                <input type="range" id="volume-control" min="0" max="1" step="0.1" value="0.5" oninput="setVolume(this.value)" class="flex-grow h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-purple-500">
+                <span class="text-xs">🔊</span>
+            </div>
+            <div class="flex gap-2">
+                <input type="text" id="search-input" placeholder="Busca una canción..." class="flex-grow bg-gray-900 border border-gray-800 rounded-xl px-4 py-3 focus:outline-none focus:border-purple-500">
+                <button onclick="searchMusic()" class="bg-purple-600 px-6 rounded-xl font-bold transition-transform active:scale-95">🔍</button>
+            </div>
+            <div id="search-results" class="space-y-3 pb-24"></div>
+        </div>
+    </main>
+
+    <nav class="bg-gray-900 border-t border-gray-800 flex justify-around p-4">
+        <button onclick="showSection('arena')" class="nav-btn text-purple-500" data-section="arena">🔥 Arena</button>
+        <button onclick="showSection('search')" class="nav-btn text-gray-400" data-section="search">🔍 Buscar</button>
+        <% if (user && user.role === 'guest') { %>
+            <span class="nav-btn text-gray-600 flex flex-col items-center opacity-50 cursor-not-allowed" title="Solo usuarios registrados">❤️ Favoritos</span>
+        <% } else { %>
+            <a href="/favorites" class="nav-btn text-gray-400 flex flex-col items-center">❤️ Favoritos</a>
+        <% } %>
+    </nav>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        // Lógica de navegación entre secciones
+        function showSection(sectionId) {
+            document.querySelectorAll('#main-content > div').forEach(div => div.classList.add('hidden'));
+            const section = document.getElementById(sectionId + '-section');
+            if (section) section.classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.replace('text-purple-500', 'text-gray-400'));
+            const activeBtn = document.querySelector(`[data-section="${sectionId}"]`);
+            if (activeBtn) activeBtn.classList.replace('text-gray-400', 'text-purple-500');
+        }
+
+        // Buscador y Reproductor Local
+        let currentAudio = null;
+        async function searchMusic() {
+            const q = document.getElementById('search-input').value;
+            if (!q) return;
+            
+            const res = await fetch(`/api/search-music?q=${encodeURIComponent(q)}`);
+            const results = await res.json();
+            const container = document.getElementById('search-results');
+            
+            container.innerHTML = results.map(song => `
+                <div class="bg-gray-900 p-3 rounded-2xl flex items-center gap-4 border border-gray-800 shadow-sm">
+                    <img src="${song.artworkUrl100}" class="w-14 h-14 rounded-xl shadow-lg object-cover flex-shrink-0">
+                    <div class="flex-grow min-w-0">
+                        <p class="font-bold truncate text-sm text-white">${song.trackName}</p>
+                        <p class="text-xs text-gray-500 truncate">${song.artistName}</p>
+                    </div>
+                    <div class="flex gap-2 flex-shrink-0">
+                        <button type="button" onclick="playPreview('${song.previewUrl}', this)" class="play-btn w-10 h-10 flex items-center justify-center bg-green-500/20 text-green-500 rounded-full hover:bg-green-500 hover:text-white transition-all shadow-lg active:scale-90 border border-green-500/30">
+                            <span class="text-lg">▶️</span>
+                        </button>
+                        <button type="button" onclick="addFav('${song.trackName.replace(/'/g, "\\'")}', '${song.artistName.replace(/'/g, "\\'")}', '${song.previewUrl}', '${song.artworkUrl100}')" class="w-10 h-10 flex items-center justify-center bg-red-500/20 text-red-500 rounded-full hover:bg-red-500 hover:text-white transition-all shadow-lg active:scale-90 border border-red-500/30">
+                            <span class="text-lg">❤️</span>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function setVolume(val) {
+            if (currentAudio) currentAudio.volume = val;
+        }
+
+        function playPreview(url, btn) {
+            // Si es la misma canción, alternar play/pause
+            if (currentAudio && currentAudio.src === url) {
+                if (currentAudio.paused) {
+                    currentAudio.play();
+                    btn.textContent = '⏸️';
+                } else {
+                    currentAudio.pause();
+                    btn.textContent = '▶️';
+                }
+                return;
+            }
+
+            // Si es una canción nueva, detener la anterior y resetear iconos
+            if (currentAudio) currentAudio.pause();
+            document.querySelectorAll('.play-btn').forEach(b => b.textContent = '▶️');
+
+            currentAudio = new Audio(url);
+            currentAudio.volume = document.getElementById('volume-control').value;
+            currentAudio.play();
+            btn.textContent = '⏸️';
+
+            currentAudio.onended = () => {
+                btn.textContent = '▶️';
+            };
+        }
+
+        async function addFav(title, artist, preview, cover) {
+            const res = await fetch('/api/favorites', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, artist, preview, cover })
+            });
+            const data = await res.json();
+            if (data.success) alert('¡Añadido a favoritos!');
+            else alert(data.error || 'Error al guardar');
+        }
+    </script>
+    <script src="/js/main.js"></script>
+</body>
+</html>
